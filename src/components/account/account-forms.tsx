@@ -6,7 +6,7 @@ import { Loader2, Check, ChevronDown, Trash2, Camera } from "lucide-react";
 import Image from "next/image";
 import { shrinkImage } from "@/lib/shrink-image";
 import { users, auth, apiError } from "@/lib/api";
-import { getToken, USERNAME_MAX, type SessionUser } from "@/lib/client-auth";
+import { getToken, isSellerStatus, USERNAME_MAX, type SessionUser } from "@/lib/client-auth";
 import { useAuth } from "@/components/auth/auth-provider";
 
 export function AccountForms({ user }: { user: SessionUser | null }) {
@@ -173,7 +173,8 @@ function EditProfile({ user }: { user: SessionUser | null }) {
           on={(e) => { set("phone")(e); if (otpRequired) { setOtpRequired(false); setOtp(""); setMsg(null); } }}
           type="tel"
         />
-        <label className="block">
+        {/* Sellers' profiles have no gender (product decision); the saved value is still sent back unchanged. */}
+        {!isSellerStatus(user?.sellerStatus) && <label className="block">
           <span className="text-[12px] font-medium text-muted">Gender</span>
           <select value={f.gender} onChange={set("gender")} className="mt-1 h-11 w-full rounded-xl border border-hairline bg-surface-2 px-3 text-[15px] text-ink focus:border-ink focus:outline-none">
             <option value="">Prefer not to say</option>
@@ -181,7 +182,7 @@ function EditProfile({ user }: { user: SessionUser | null }) {
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
-        </label>
+        </label>}
 
         {otpRequired && (
           <div className="sm:col-span-2">

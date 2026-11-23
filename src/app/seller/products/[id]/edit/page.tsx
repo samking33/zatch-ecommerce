@@ -28,9 +28,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const product = mine?.products?.find((p) => p._id === id);
   if (!product) notFound();
 
-  // During Zatch Hours the list sends the event price as `discountedPrice`. Saving the form would
-  // keep it after the event ends (create-v3, the pickup route, doesn't skip it), so wait it out.
-  if ((product.specialHourPercent ?? 0) > 0) {
+  // During Zatch Hours the list sends the event price as `discountedPrice`. The self-ship routes
+  // (v1, v2) keep the saved price when the form sends that back, so those sellers can edit. create-v3,
+  // the pickup route, would save it for good, so pickup sellers wait the event out.
+  const pickup = gate.shippingMethod === "zatch_pickup";
+  if (pickup && (product.specialHourPercent ?? 0) > 0) {
     return (
       <SellerShell>
         <SellerHeader title="Edit product" sub={product.name} />
@@ -46,7 +48,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   return (
     <SellerShell>
       <SellerHeader title="Edit product" sub={`${product.name}. Each step saves as you continue, so go through all four.`} />
-      <CreateProduct categories={(cats as Category[] | null) ?? []} pickup={gate.shippingMethod === "zatch_pickup"} initial={product} />
+      <CreateProduct categories={(cats as Category[] | null) ?? []} pickup={pickup} initial={product} />
     </SellerShell>
   );
 }

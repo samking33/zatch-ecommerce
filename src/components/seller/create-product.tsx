@@ -328,6 +328,9 @@ export function CreateProduct({ categories, pickup = false, initial }: { categor
           </label>
           <Field label="Product name" value={s1.name} on={(v) => setS1({ ...s1, name: v })} full required maxLength={120} />
           <Field label="Description" value={s1.description} on={(v) => setS1({ ...s1, description: v })} full rows={4} maxLength={2000} />
+          {(initial?.specialHourPercent ?? 0) > 0 && (
+            <p className="text-[13px] text-muted sm:col-span-2">Zatch Hours is on, so the discounted price below is the event price. Leave it as it is to keep your usual price after the event.</p>
+          )}
           <Field label="Price (₹)" value={s1.price} on={(v) => setS1({ ...s1, price: v })} type="number" min={1} max={MAX_PRICE} required />
           <Field label="Discounted price (₹, optional)" value={s1.discountedPrice} on={(v) => setS1({ ...s1, discountedPrice: v })} type="number" min={1} max={MAX_PRICE} />
           <Field label="HSN code (optional)" value={s1.hsn} on={(v) => setS1({ ...s1, hsn: v.replace(/\D/g, "").slice(0, 8) })} />
@@ -340,7 +343,8 @@ export function CreateProduct({ categories, pickup = false, initial }: { categor
           <Select label="Orders" value={s1.orderAcceptingType} on={(v) => setS1({ ...s1, orderAcceptingType: v })} options={[["autoAccept", "Accept automatically"], ["askBeforeAccepting", "Ask me before accepting"]]} />
           <Field label="Delivery time (days)" value={s1.estimatedDeliveryDays} on={(v) => setS1({ ...s1, estimatedDeliveryDays: v })} type="number" min={1} max={MAX_DELIVERY_DAYS} required />
           <Field label="Return policy" value={s1.returnPolicy} on={(v) => setS1({ ...s1, returnPolicy: v })} maxLength={100} />
-          <Toggle label="Free shipping" checked={s1.freeShipping} on={(v) => setS1({ ...s1, freeShipping: v })} />
+          {/* Not offered to pickup sellers (product decision); an edit keeps the saved value. */}
+          {!pickup && <Toggle label="Free shipping" checked={s1.freeShipping} on={(v) => setS1({ ...s1, freeShipping: v })} />}
           <Toggle label="Cash on delivery available" checked={s1.codAvailable} on={(v) => setS1({ ...s1, codAvailable: v })} />
           {pickup && (
             <fieldset className="grid gap-4 rounded-2xl border border-hairline p-4 sm:col-span-2 sm:grid-cols-4">

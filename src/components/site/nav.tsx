@@ -105,7 +105,9 @@ export function Nav() {
           <IconButton href="/notifications" label={unread ? `Notifications, ${unread} unread` : "Notifications"} badge={unread || undefined} className={user ? "" : "hidden sm:grid"}>
             <Bell className="h-[18px] w-[18px]" />
           </IconButton>
-          <IconButton href="/wishlist" label="Saved & liked" className="hidden sm:grid">
+          {/* On phones too (it was hidden, a web bug per the register), except for sellers: their
+              dashboard button takes the room, and a 360px row can't fit both. */}
+          <IconButton href="/wishlist" label="Saved & liked" className={isSeller ? "hidden sm:grid" : ""}>
             <Heart className="h-[18px] w-[18px]" />
           </IconButton>
           <IconButton href="/cart" label={cartCount ? `Cart, ${cartCount} items` : "Cart"} badge={cartCount || undefined}>
