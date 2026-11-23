@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { ProductOrb } from "@/components/ui/product-orb";
@@ -30,6 +30,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Set by Change password, which signs every session out.
+  const [changed, setChanged] = useState(false);
+  useEffect(() => { setChanged(new URLSearchParams(window.location.search).get("changed") === "1"); }, []);
 
   function done(user: Awaited<ReturnType<typeof login>>) {
     setUser(user);
@@ -87,6 +90,7 @@ export default function LoginPage() {
             Welcome back
           </h1>
           <p className="mt-1 text-[15px] text-muted">Choose how you want to sign in.</p>
+          {changed && <p role="status" className="mt-3 rounded-xl bg-lime/30 px-3.5 py-2.5 text-sm font-medium text-ink">Password changed. Sign in with your new password.</p>}
 
           <div className="mt-4 flex flex-wrap gap-1.5">
             {MODES.map((m) => (

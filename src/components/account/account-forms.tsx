@@ -270,6 +270,8 @@ function ProfilePhoto({ user }: { user: SessionUser | null }) {
 }
 
 function ChangePassword() {
+  const router = useRouter();
+  const { logout } = useAuth();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -284,7 +286,11 @@ function ChangePassword() {
     setState("saving");
     const res = await auth.changePassword({ newPassword: pw, confirmPassword: pw2 }, t);
     const failure = apiError(res, "Couldn't update your password. Try again.");
-    if (failure) { setState("error"); setErr(failure); } else { setState("saved"); setPw(""); setPw2(""); }
+    if (failure) { setState("error"); setErr(failure); return; }
+    // The server signs out every session on a password change, this one included, and
+    // sends no new token, so sign in again rather than fail on the next click.
+    logout();
+    router.push("/login?changed=1");
   }
 
   return (
