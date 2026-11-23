@@ -68,9 +68,3 @@ export const rooms = {
   leaveBargain: (id: string) => getSocket().emit("leave_bargain", id),
 };
 
-/** Typing indicators, matching the server's listeners. */
-export const typing = {
-  buyer: (p: { bargainId: string; sellerId?: string; productName?: string }) =>
-    getSocket().emit("bargain_typing", p),
-  seller: (p: { bargainId: string; buyerId?: string }) => getSocket().emit("seller_typing", p),
-};

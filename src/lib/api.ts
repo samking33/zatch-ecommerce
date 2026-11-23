@@ -114,22 +114,6 @@ export const auth = {
   // The server needs the password and the exact phrase "DELETE MY ACCOUNT".
   deleteAccount: (b: { password: string; confirmDelete: string }, t: string) =>
     api("/user/delete-account", { method: "DELETE", body: b, token: t, keepError: true }),
-  // OTP (phone + email combined, or individually)
-  sendBothOtp: (b: unknown) => api("/otp/send-both", { method: "POST", body: b }),
-  verifyBothOtp: (b: unknown) => api("/otp/verify-both", { method: "POST", body: b }),
-  sendSmsOtp: (b: unknown) => api("/twilio-sms/send-otp", { method: "POST", body: b }),
-  verifySmsOtp: (b: unknown) => api("/twilio-sms/verify-otp", { method: "POST", body: b }),
-  sendEmailOtp: (b: unknown) => api("/email/send-email-otp", { method: "POST", body: b }),
-  verifyEmailOtp: (b: unknown) => api("/email/verify-email-otp", { method: "POST", body: b }),
-  // Forgot password
-  forgotSendOtp: (b: unknown) =>
-    api("/user/forgot-password/send-otp", { method: "POST", body: b }),
-  forgotVerifyOtp: (b: unknown) =>
-    api("/user/forgot-password/verify-otp", { method: "POST", body: b }),
-  forgotReset: (b: unknown) =>
-    api("/user/forgot-password/reset", { method: "POST", body: b }),
-  forgotVerifyAndReset: (b: unknown) =>
-    api("/user/forgot-password/verify-and-reset", { method: "POST", body: b }),
 };
 
 // --- User & profiles (/user) ---
@@ -143,7 +127,6 @@ export const users = {
       { method: "PUT", body: b, token: t, raw: true, keepError: true },
     ),
   publicProfile: (userId: string, t?: string) => api(`/user/profile/${userId}`, { token: t, pick: "user" }),
-  shareProfile: (userId: string) => api(`/user/share-profile/${userId}`),
   // sortBy: content (default) | rating | products | reels | sales
   all: (t?: string, o?: Record<string, string | undefined>) =>
     api(`/user/all-users${qs(o)}`, { token: t, pick: "sellers" }),
@@ -152,8 +135,6 @@ export const users = {
     api<{ query: string; createdAt?: string; _id?: string }[]>("/user/search-history", {
       token: t, pick: "searchHistory",
     }),
-  follow: (b: unknown, t: string) => api("/user/follow", { method: "POST", body: b, token: t }),
-  unfollow: (b: unknown, t: string) => api("/user/unfollow", { method: "POST", body: b, token: t }),
   // Raw: unwrapped, an unfollow came back as plain `false` and looked like a failure.
   toggleFollow: (targetUserId: string, t: string) =>
     api<{ success?: boolean; message?: string; isFollowing?: boolean }>(`/user/${targetUserId}/toggleFollow`, { method: "POST", token: t, raw: true, keepError: true }),
@@ -185,15 +166,11 @@ export type SellerProfileDraft = {
 export const seller = {
   register: (b: unknown, t: string) =>
     api("/user/seller/register", { method: "POST", body: b, token: t }),
-  approve: (b: unknown, t: string) =>
-    api("/user/seller/approve", { method: "POST", body: b, token: t }),
   status: (t: string) =>
     api<{ sellerStatus?: string; statusDisplay?: SellerStatusDisplay; sellerProfile?: SellerProfileDraft }>("/user/seller/status", { token: t, raw: true, revalidate: 0 }),
   terms: () => api("/user/seller/terms-and-conditions"),
   profileCompletion: (t: string) => api("/user/seller/profile-completion", { token: t, raw: true, revalidate: 0 }),
   benefits: (t: string) => api<SellerBenefits>("/user/seller/benefits", { token: t, pick: "data" }),
-  recordSale: (b: unknown, t: string) =>
-    api("/user/record-sale", { method: "POST", body: b, token: t }),
 };
 
 // --- Products (/product) ---
@@ -209,7 +186,6 @@ export const products = {
   get: (id: string) => api<Product>(`/product/${id}`, { pick: "product", version: "v2" }),
   myProducts: (t: string) => api<Product[]>("/product/seller/my-products", { token: t, pick: "products", revalidate: 0 }),
   create: (b: unknown, t: string) => api("/product/create", { method: "POST", body: b, token: t }),
-  createV2: (b: unknown, t: string) => api("/product/create-v2", { method: "POST", body: b, token: t }),
   updateStatus: (id: string, b: unknown, t: string) =>
     api(`/product/${id}/status`, { method: "PUT", body: b, token: t }),
   // Permanent: removes the product and its images. The server checks ownership.
@@ -251,7 +227,6 @@ export const ads = {
 // --- Categories & search (/category, /search) ---
 export const categories = {
   list: () => api<Category[]>("/category", { pick: "categories" }),
-  subcategories: (id: string) => api(`/category/${id}/subcategories`, { pick: "subCategories" }),
 };
 export const search = {
   query: (q: string, t?: string) => api<Product[]>(`/search/search${qs({ query: q })}`, { token: t, pick: "products", revalidate: 0 }),
@@ -285,8 +260,6 @@ export const cart = {
 export const coupons = {
   myCoupons: (t: string) => api("/coupons/my-coupons", { token: t, revalidate: 0 }),
   apply: (b: unknown, t: string) => api("/coupons/apply", { method: "POST", body: b, token: t }),
-  markUsed: (b: unknown, t: string) => api("/coupons/mark-used", { method: "POST", body: b, token: t }),
-  trackView: (b: unknown) => api("/coupons/track-view", { method: "POST", body: b }),
   // seller-side
   // Active coupons, minus ones this user has used up; `sellerId` narrows to one seller's.
   list: (t: string, sellerId?: string) => api(`/coupons/list${qs({ sellerId })}`, { token: t, pick: "coupons", revalidate: 0 }),
@@ -318,19 +291,13 @@ export const orders = {
   myOrders: (t: string) => api("/orders/my-orders", { token: t, revalidate: 0 }),
   get: (id: string, t: string) => api(`/orders/${id}`, { token: t, revalidate: 0 }),
   create: (b: unknown, t: string) => api("/orders/create", { method: "POST", body: b, token: t }),
-  createDirect: (b: unknown, t: string) => api("/orders/create-direct", { method: "POST", body: b, token: t }),
-  verifyPayment: (b: unknown, t: string) => api("/orders/verify-payment", { method: "POST", body: b, token: t }),
   cancel: (id: string, b: unknown, t: string) => api(`/orders/${id}/cancel`, { method: "POST", body: b, token: t, keepError: true }),
   review: (id: string, b: unknown, t: string) => api(`/orders/${id}/review`, { method: "POST", body: b, token: t, keepError: true }),
   generateInvoice: (id: string, t: string) =>
     api<{ invoice?: { buyerUrl?: string } }>(`/orders/${id}/generate-invoice`, { method: "POST", token: t, raw: true, keepError: true }),
-  // seller-side
-  sellerOrders: (t: string, o?: Record<string, string | undefined>) =>
-    api(`/orders/seller/orders${qs(o)}`, { token: t, pick: "orders" }),
   sellerOrdersRaw: (t: string, o?: Record<string, string | undefined>) =>
     api(`/orders/seller/orders${qs(o)}`, { token: t, raw: true, revalidate: 0 }),
   sellerDashboard: (t: string) => api("/orders/seller/dashboard", { token: t, raw: true, revalidate: 0 }),
-  groupedBySeller: (t: string) => api("/orders/grouped-by-seller", { token: t, revalidate: 0 }),
   updateStatus: (id: string, b: unknown, t: string) =>
     api(`/orders/seller/orders/${id}/update-status`, { method: "POST", body: b, token: t, keepError: true }),
   sellerCancel: (id: string, b: unknown, t: string) =>
@@ -366,8 +333,6 @@ export const bargains = {
     api(`/bargains/${id}/buyer-counter`, { method: "POST", body: b, token: t, keepError: true }),
   acceptCounter: (id: string, t: string) => api(`/bargains/${id}/accept-counter`, { method: "POST", token: t, keepError: true }),
   rejectCounter: (id: string, t: string) => api(`/bargains/${id}/reject-counter`, { method: "POST", token: t, keepError: true }),
-  // seller-side
-  sellerBargains: (t: string) => api("/bargains/seller/my-bargains", { token: t, pick: "bargains", revalidate: 0 }),
   // timeFilter (This Week | This Month | This Year) sets the report period only; the lists are not filtered.
   sellerDashboard: (t: string, timeFilter?: string) =>
     api(`/bargains/seller/dashboard${qs({ timeFilter })}`, { token: t, raw: true, revalidate: 0 }),
@@ -428,7 +393,6 @@ export const live = {
   // seller-side
   // timeFilter (This Week | This Month | This Year) sets the summary period only.
   dashboard: (t: string, timeFilter?: string) => api(`/live/dashboard${qs({ timeFilter })}`, { token: t, raw: true, revalidate: 0 }),
-  schedule: (b: unknown, t: string) => api("/live/schedule", { method: "POST", body: b, token: t }),
   end: (sessionId: string, t: string) =>
     api<{ success?: boolean; message?: string; stats?: { totalViews?: number; peakViewers?: number; duration?: number; totalComments?: number } }>(
       `/live/session/${sessionId}/end`, { method: "PATCH", token: t, raw: true, keepError: true }),
@@ -448,7 +412,6 @@ export const bits = {
   get: (id: string, t?: string) => api<Bit>(`/bits/${id}`, { token: t, pick: "bitsDetails", version: "v2", revalidate: t ? 0 : 60 }),
   // timeFilter: This Week (default) | This Month | This Year
   dashboard: (t: string, timeFilter?: string) => api(`/bits/dashboard${qs({ timeFilter })}`, { token: t, raw: true, revalidate: 0 }),
-  upload: (b: unknown, t: string) => api("/bits/upload", { method: "POST", body: b, token: t }),
   toggleLike: (id: string, t: string) => api(`/bits/${id}/toggleLike`, { method: "POST", token: t, raw: true }),
   save: (id: string, t: string) => api(`/bits/${id}/save`, { method: "POST", token: t, raw: true }),
   comment: (id: string, b: unknown, t: string) => api(`/bits/${id}/comments`, { method: "POST", body: b, token: t, raw: true }),
@@ -483,14 +446,6 @@ export const payments = {
   done: (t: string) => api("/payments/done", { token: t, revalidate: 0 }),
   adjustments: (t: string) => api("/payments/adjustments", { token: t, revalidate: 0 }),
   payout: (payoutId: string, t: string) => api(`/payments/payout/${payoutId}`, { token: t, raw: true, revalidate: 0 }),
-};
-
-// --- Support & legal ---
-export const content = {
-  // backend exposes support as GET (query params), not POST
-  support: (o?: Record<string, string>) => api(`/contact/support${qs(o)}`),
-  terms: () => api("/terms-and-conditions"),
-  privacy: () => api("/privacy-policy"),
 };
 
 // Namespace used by the server pages. All reads accept an optional JWT so a
