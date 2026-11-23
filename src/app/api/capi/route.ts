@@ -1,6 +1,5 @@
 import { createHash } from "crypto";
 import { cookies, headers } from "next/headers";
-import { recordEvent } from "@/lib/event-health";
 
 /**
  * Relay for the Meta Conversions API.
@@ -25,7 +24,7 @@ const ALLOWED_EVENTS = new Set([
   "AddPaymentInfo", "Purchase", "Search", "CompleteRegistration",
 ]);
 
-// Purchase is counted for tracking health but never forwarded: anyone can call this endpoint,
+// Purchase is never forwarded: anyone can call this endpoint,
 // so a relayed Purchase could be any amount. The browser pixel still sends it, and the
 // server-side report belongs with the verified payment (backend `feat/meta-capi-purchase`).
 const NOT_RELAYED = new Set(["Purchase"]);
@@ -87,9 +86,6 @@ export async function POST(req: Request) {
   const event = str(body.event, 50);
   const eventId = str(body.eventId, 100);
   if (!event || !ALLOWED_EVENTS.has(event) || !eventId) return new Response(null, { status: 400 });
-
-  // Counted before the token check, so tracking health works with or without CAPI.
-  recordEvent(event, body.px === true, body.gt === true);
 
   // No token is the ordinary state until one is issued; accept and drop quietly
   // so the browser never retries and nothing is logged as an error.
