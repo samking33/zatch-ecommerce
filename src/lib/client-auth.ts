@@ -36,9 +36,10 @@ export function setAppliedCoupon(code: string | undefined) {
 
 export const USERNAME_MAX = 15;
 
-/** Where to go after signing in. Like the app, someone with no shopping preferences picks categories first. */
+/** Where to go after signing in. Like the app, someone with no shopping preferences picks categories first.
+ *  Shoppers go to the home page (landing on Account left them with no way back, QA BUG-03). */
 export function afterSignIn(user: SessionUser): string {
-  const home = isSellerStatus(user.sellerStatus) ? "/seller/dashboard" : "/account";
+  const home = isSellerStatus(user.sellerStatus) ? "/seller/dashboard" : "/";
   const picked = (user.shoppingPreferences as { categories?: string[] } | undefined)?.categories?.length;
   return picked ? home : `/account/preferences?welcome=1&next=${encodeURIComponent(home)}`;
 }

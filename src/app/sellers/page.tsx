@@ -40,7 +40,8 @@ export default async function SellersPage({
 }) {
   const { sort = "", page = "1" } = await searchParams;
   const qs = new URLSearchParams({ ...(sort && { sortBy: sort }), page: String(Math.max(1, Number(page) || 1)) });
-  const res = await api<SellersPage>(`/user/all-users?${qs}`, { token: await serverToken(), raw: true, revalidate: 0 });
+  // v2 (optionalAuth), so signed-out visitors see the sellers too.
+  const res = await api<SellersPage>(`/user/all-users?${qs}`, { token: await serverToken(), raw: true, revalidate: 0, version: "v2" });
   const list = res?.sellers ?? [];
   const current = res?.currentPage ?? 1;
   const pages = res?.totalPages ?? 1;

@@ -44,13 +44,8 @@ export default async function ShopPage({
   const cats = categories ?? [];
   const active = category || ALL_SLUG;
 
-  const href = (slug: string) => {
-    const p = new URLSearchParams();
-    if (slug !== ALL_SLUG) p.set("category", slug);
-    if (sort) p.set("sort", sort);
-    const q = p.toString();
-    return `/shop${q ? `?${q}` : ""}`;
-  };
+  // Each control changes only its own filter; the others carry over (they used to reset).
+  const href = (slug: string) => listingHref("/shop", current, { category: slug === ALL_SLUG ? "" : slug });
   return (
     <PageShell>
       <PageHeader
@@ -73,7 +68,7 @@ export default async function ShopPage({
           ))}
       </div>
 
-      <SortBar current={sort} href={(k) => listingHref("/shop", { category, sort: k }, {})} />
+      <SortBar current={sort} href={(k) => listingHref("/shop", current, { sort: k })} />
 
       <PriceFilter action="/shop" keep={{ category, sort }} min={min} max={max} stock={stock}
         clearHref={listingHref("/shop", { category, sort }, {})} />

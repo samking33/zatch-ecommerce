@@ -126,10 +126,11 @@ export const users = {
       "/user/profile-update",
       { method: "PUT", body: b, token: t, raw: true, keepError: true },
     ),
-  publicProfile: (userId: string, t?: string) => api(`/user/profile/${userId}`, { token: t, pick: "user" }),
+  // v2 (optionalAuth): v1 is sign-in only, so a signed-out visitor got a 401 and the shop page a 404.
+  publicProfile: (userId: string, t?: string) => api(`/user/profile/${userId}`, { token: t, pick: "user", version: "v2" }),
   // sortBy: content (default) | rating | products | reels | sales
   all: (t?: string, o?: Record<string, string | undefined>) =>
-    api(`/user/all-users${qs(o)}`, { token: t, pick: "sellers" }),
+    api(`/user/all-users${qs(o)}`, { token: t, pick: "sellers", version: "v2" }),
   // Entries are { query, createdAt, _id } objects, not plain strings.
   searchHistory: (t: string) =>
     api<{ query: string; createdAt?: string; _id?: string }[]>("/user/search-history", {

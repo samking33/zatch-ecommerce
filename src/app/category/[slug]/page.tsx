@@ -68,7 +68,7 @@ export default async function CategoryPage({
       {subs.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2.5">
           <Link
-            href={listingHref(base, { sort }, {})}
+            href={listingHref(base, current, { sub: "" })}
             className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               !sub ? "border-ink bg-ink text-surface" : "border-hairline bg-surface text-ink hover:bg-surface-2"
             }`}
@@ -81,7 +81,7 @@ export default async function CategoryPage({
             return (
               <Link
                 key={sslug}
-                href={listingHref(base, { sub: sslug, sort }, {})}
+                href={listingHref(base, current, { sub: sslug })}
                 className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                   sub === sslug ? "border-ink bg-ink text-surface" : "border-hairline bg-surface text-ink hover:bg-surface-2"
                 }`}
@@ -93,7 +93,8 @@ export default async function CategoryPage({
         </div>
       )}
 
-      <SortBar current={sort} href={(k) => listingHref(base, { sub, sort: k }, {})} />
+      {/* Each control changes only its own filter; the others carry over (they used to reset). */}
+      <SortBar current={sort} href={(k) => listingHref(base, current, { sort: k })} />
       <PriceFilter action={base} keep={{ sub, sort }} min={min} max={max} stock={stock} clearHref={listingHref(base, { sub, sort }, {})} />
 
       <AdRow ads={listingAds ?? []} className="mb-4" />
