@@ -4,9 +4,10 @@ import { COMPANY } from "@/lib/company";
 
 export const metadata = { title: "Terms & Conditions" };
 
-// The backend's Terms of Use (served to the app at /api/v1/terms-and-conditions) with the changes
-// the website policy document (27 Nov 2026, section 7) asks for: support email, section 19.3, the
-// company's address and phone, links to the standalone policies, and sections 20 to 22.
+// The website's own Terms of Use (the backend's copy, which the app still shows, is not used here):
+// the original text with the changes from the website policy document (27 Nov 2026, section 7)
+// and the legal review: support email, section 19.3, address and phone, links to the standalone
+// policies, sections 20 to 22, and the CCPA's correct name.
 export default function Page() {
   return (
     <PolicyPage eyebrow="Legal" title="Terms & Conditions">
@@ -210,7 +211,7 @@ export default function Page() {
         <li>Address: {COMPANY.legalName}, {COMPANY.address}</li>
       </ul>
       <p>You can also reach us through our <Link href="/contact">Contact Us</Link> page.</p>
-      <p>The Company is committed to protecting personal data and processes such data in accordance with applicable data protection laws, including, where applicable, the General Data Protection Regulation (GDPR) and the Central Consumer Privacy Act (CCPA), in addition to all relevant Indian data protection laws.</p>
+      <p>The Company is committed to protecting personal data and processes such data in accordance with applicable data protection laws, including, where applicable, the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA), in addition to all relevant Indian data protection laws.</p>
 
       <h2>20. Live Shopping &amp; Bargaining</h2>
       <ul>

@@ -169,7 +169,6 @@ export const seller = {
     api("/user/seller/register", { method: "POST", body: b, token: t }),
   status: (t: string) =>
     api<{ sellerStatus?: string; statusDisplay?: SellerStatusDisplay; sellerProfile?: SellerProfileDraft }>("/user/seller/status", { token: t, raw: true, revalidate: 0 }),
-  terms: () => api("/user/seller/terms-and-conditions"),
   profileCompletion: (t: string) => api("/user/seller/profile-completion", { token: t, raw: true, revalidate: 0 }),
   benefits: (t: string) => api<SellerBenefits>("/user/seller/benefits", { token: t, pick: "data" }),
 };

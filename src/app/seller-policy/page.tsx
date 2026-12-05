@@ -3,7 +3,6 @@ import { PolicyPage } from "@/components/site/policy";
 
 export const metadata = { title: "Seller Policy" };
 
-// Public, unlike /seller/terms (the agreement a signed-in seller accepts, served by the backend).
 export default function Page() {
   return (
     <PolicyPage title="Seller Policy">
@@ -52,7 +51,7 @@ export default function Page() {
         <li>Misleading demonstrations, false claims about product features, or bait-and-switch tactics are prohibited</li>
       </ul>
 
-      <p>Sellers also agree to our <Link href="/terms">Terms &amp; Conditions</Link>. Approved sellers can read their seller agreement in the <Link href="/seller/terms">seller console</Link>.</p>
+      <p>Sellers also agree to our <Link href="/terms">Terms &amp; Conditions</Link>. The <Link href="/seller/terms">Seller Terms &amp; Conditions</Link> are the agreement sellers accept when they register.</p>
     </PolicyPage>
   );
 }

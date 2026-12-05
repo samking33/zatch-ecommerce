@@ -76,7 +76,7 @@
 }
 
 @layer components {
-  /* Legal copy from the backend (DocBody): the site's type, flowing in the page. */
+  /* Legal and policy copy: the site's type, flowing in the page. */
   .doc { color: var(--color-ink-soft); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
   .doc h1, .doc h2, .doc h3 { color: var(--color-ink); line-height: 1.2; margin: 2rem 0 0.75rem; }
   .doc h1 { font-size: 1.6rem; }
