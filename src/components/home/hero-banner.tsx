@@ -18,6 +18,11 @@ export function HeroBanner({ bits, liveCount = 0 }: { bits: Bit[]; liveCount?: n
         {covers.length > 0 && <VideoWall covers={covers} />}
         <div aria-hidden className="hero-scrim absolute inset-0" />
       </div>
+      {/* Phones and tablets, in season (globals.css): the tree and presents sit on the hero's bottom corners and
+          scroll away with it. Lazy, so the rest of the year (hidden) they are never downloaded. */}
+      <img src="/christmas/presents.webp" alt="" width={292} height={340} loading="lazy" className="hero-xmas pointer-events-none absolute -bottom-7 left-1 z-10 w-[64px]" />
+      <img src="/christmas/tree.webp" alt="" width={560} height={580} loading="lazy" className="hero-xmas pointer-events-none absolute -bottom-8 right-0 z-10 w-[112px]" />
+
       <div className="relative flex min-h-[500px] flex-col items-center justify-center px-5 pb-16 pt-12 text-center sm:min-h-[600px] sm:py-16 lg:min-h-[640px]">
         <h1 className="text-balance text-[clamp(2.6rem,7vw,6.25rem)] font-semibold leading-[0.92] tracking-tight">
           Watch it. Want it.<br />Name your price.

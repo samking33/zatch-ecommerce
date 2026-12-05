@@ -189,3 +189,109 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---
+   Christmas theme (1 Dec to 1 Jan). `body[data-season="christmas"]` is set by Santa's flight
+   (components/season/christmas-takeover.tsx) and, on later page loads, by the layout's inline
+   script. It only re-points the colour tokens, so every page follows without its own changes:
+   an icy canvas, snow-white cards, pine ink and a holly-green accent. Red stays with the
+   decorations, so "live" red and error red keep their meaning.
+   --- */
+body[data-season="christmas"] {
+  --color-canvas: #dbe8f3;
+  --color-canvas-deep: #c5d8e8;
+  --color-surface: #ffffff;
+  --color-surface-2: #edf3f8;
+  --color-ink: #0f2a22;
+  --color-ink-soft: #2c473e;
+  --color-muted: #4a5f57;
+  --color-hairline: rgba(15, 42, 34, 0.1);
+  --color-lime: #0b7a45;
+  --color-lime-deep: #075e34;
+  --color-lime-ink: #ffffff;
+}
+
+/* A snow drift along the bottom of the window, with the tree standing in it (home page, 1024 px
+   and up). The page gets the same space back as padding. */
+.xmas-drift {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='34' preserveAspectRatio='none'%3E%3Cpath d='M0 34 V16 Q28 2 60 12 Q92 22 122 9 Q156 -4 188 10 Q206 17 220 16 V34 Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 220px 34px repeat-x;
+  filter: drop-shadow(0 -2px 2px rgba(70, 110, 160, 0.28));
+}
+@media (min-width: 1024px) {
+  body[data-season="christmas"] {
+    padding-bottom: 30px;
+  }
+}
+
+/* Phones and tablets: the tree and presents on the home hero's corners (1024 px and up pins them to the window). */
+.hero-xmas {
+  display: none;
+}
+@media (max-width: 1023px) {
+  body[data-season="christmas"] .hero-xmas {
+    display: block;
+  }
+}
+/* A slim pine garland draped along the top of the screen: one rendered swag (zatch-christmas,
+   garland_tile.py) repeated. Its shallow dips just touch the navbar's top edge, clear of its contents. */
+.xmas-garland {
+  background: url("/christmas/garland.webp") 0 0 / auto 100% repeat-x;
+}
+.xmas-twinkle {
+  animation: xmas-twinkle 2.2s ease-in-out infinite;
+}
+/* A fairy light's glow on the rendered tree. */
+.xmas-glow {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px 4px currentColor;
+}
+/* A bauble swinging gently on its ribbon (rotate composes with the column's mirror on the left). */
+.xmas-swing {
+  animation: xmas-swing 3.6s ease-in-out infinite;
+}
+@keyframes xmas-swing {
+  0%, 100% { rotate: -3deg; }
+  50% { rotate: 3deg; }
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* The reveal is a View Transition. The flight layer is its own group so it stays above it; the
+   page's new look is hidden until the script opens it up as a wake behind the sleigh: a cone from
+   (--xw-x, --xw-y) pointing --xw-back, each rim --xw-half from its centre line, edges feathered.
+   Registered so the script's keyframes interpolate. */
+@property --xw-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --xw-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --xw-back { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --xw-half { syntax: "<angle>"; inherits: false; initial-value: 10deg; }
+.xmas-fly {
+  view-transition-name: xmas-fly;
+}
+html.xmas-sweeping::view-transition {
+  pointer-events: none; /* clicks reach the live page; the first one also ends the transition */
+}
+html.xmas-sweeping::view-transition-old(root),
+html.xmas-sweeping::view-transition-new(root),
+html.xmas-sweeping::view-transition-old(xmas-fly),
+html.xmas-sweeping::view-transition-new(xmas-fly) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.xmas-sweeping::view-transition-new(root) {
+  clip-path: inset(100% 0 0 100%);
+  mask-image: conic-gradient(
+    from calc(var(--xw-back) - var(--xw-half) - 9deg) at var(--xw-x) var(--xw-y),
+    transparent 0deg, #000 18deg, #000 calc(var(--xw-half) * 2), transparent calc(var(--xw-half) * 2 + 18deg)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-twinkle, .xmas-swing { animation: none; }
+}

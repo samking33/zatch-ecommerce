@@ -4,6 +4,7 @@ import Script from "next/script";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { RealtimeProvider } from "@/components/realtime/realtime-provider";
 import { AppPrompt } from "@/components/site/get-app";
+import { ChristmasTakeover } from "@/components/season/christmas-takeover";
 import "./globals.css";
 
 // Fonts ship with the site (the latin files Google Fonts serves; SIL Open Font License) so the
@@ -48,6 +49,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interTight.variable} ${inter.variable}`}>
       <body suppressHydrationWarning>
+        {/* Christmas (lib/season.ts: 1 Dec to 1 Jan IST): once Santa has flown this session, later
+            page loads start in the Christmas theme, set before paint so the plain theme never flashes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=new Date(Date.now()+19800000),m=d.getUTCMonth();if((m===11||(m===0&&d.getUTCDate()<=1))&&sessionStorage.getItem('zatch_xmas'))document.body.dataset.season='christmas'}catch(e){}`,
+          }}
+        />
         {/* The tag bootstraps are plain synchronous scripts so fbq/gtag exist before
             hydration: events fired from mount effects (ViewContent, the product-view
             conversion, Search) were silently dropped while these loaded
@@ -83,6 +91,7 @@ fbq('track', 'PageView');`,
           <RealtimeProvider>{children}</RealtimeProvider>
         </AuthProvider>
         <AppPrompt />
+        <ChristmasTakeover />
         {/* afterInteractive on purpose: gtag() already exists from the inline bootstrap above, so
             events queue in dataLayer until this loads. beforeInteractive makes Next.js wait for
             Google's script before any page becomes interactive. */}

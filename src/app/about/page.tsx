@@ -32,6 +32,18 @@ export default function AboutPage() {
         <li>Customer Support Phone: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a></li>
       </ul>
       <p>Questions? Visit <Link href="/contact">Contact Us</Link> or <Link href="/support">Customer Support</Link>.</p>
+
+      <h2>Credits</h2>
+      <p>
+        Our Christmas artwork uses 3D models shared on Sketchfab under the{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0</a> licence:{" "}
+        <a href="https://sketchfab.com/models/ec0756141c9f49e397311abe528d3622" target="_blank" rel="noopener noreferrer">Santa Claus and Sleigh</a>,{" "}
+        <a href="https://sketchfab.com/models/9390ef7065484d0099cc957bb07aabff" target="_blank" rel="noopener noreferrer">Santa Reindeer</a> and{" "}
+        <a href="https://sketchfab.com/models/dcb425023d944cdf8193f4f5f0f75371" target="_blank" rel="noopener noreferrer">Christmas Presents</a> by CMBC.
+        Our tree is{" "}
+        <a href="https://sketchfab.com/models/9ae4764ab7924aa785f7682d1329bac8" target="_blank" rel="noopener noreferrer">Xmas Tree - Cartoonish &amp; Stylized</a> by raylo-artelier.
+        The models were posed, lit and rendered for Zatch.
+      </p>
     </PolicyPage>
   );
 }
