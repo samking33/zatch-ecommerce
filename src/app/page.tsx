@@ -42,20 +42,12 @@ export default async function HomePage() {
   const moreFeed = bitList.slice(20, 40);
   const rest = bitList.slice(40);
 
-  // Real imagery for the hero collage so it never shows a placeholder orb:
-  // live thumbnails first, then bit thumbnails, then product photos.
-  const heroMedia = [
-    ...sessions.map((s) => s.thumbnail?.url),
-    ...bitList.map((b) => b.thumbnail?.url),
-    ...products.flatMap((p) => p.images?.map((im) => im.url) ?? []),
-  ].filter((u): u is string => !!u);
-  const heroImages = Array.from(new Set(heroMedia)).slice(0, 4);
-
   return (
     <>
       <Nav />
       <main id="main" tabIndex={-1} className="mx-auto max-w-[1400px] px-3 pb-16 pt-2 sm:px-5">
-        <HeroBanner liveCount={onAir.length} topProduct={products[0]} topBit={bitList[0]} images={heroImages} />
+        {/* The hero's wall shows what everyone is watching first, then the rest of the feed. */}
+        <HeroBanner bits={[...trendingBits, ...bitList]} liveCount={onAir.length} />
         <AdRow ads={bannerAds ?? []} className="mt-4" />
         <AdPopup />
 
@@ -81,8 +73,8 @@ export default async function HomePage() {
         )}
 
         {products.length > 0 && (
-          <Rail title="Today's picks" sub="Every price here is a starting point." href="/picks">
-            {products.map((p) => <ProductRailCard key={p._id} product={p} />)}
+          <Rail title="Today's picks" sub="Every price here is a starting point." href="/picks" grid>
+            {products.slice(0, 10).map((p) => <ProductRailCard key={p._id} product={p} className="w-full" />)}
           </Rail>
         )}
 

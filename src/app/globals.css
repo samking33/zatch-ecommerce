@@ -157,6 +157,14 @@
   70% { box-shadow: 0 0 0 8px rgba(255, 68, 56, 0); }
 }
 
+/* The home hero's veil over the video wall: solid behind the words, thinning to the edges. */
+.hero-scrim {
+  background: radial-gradient(ellipse 62% 72% at 50% 50%,
+    color-mix(in oklab, var(--color-ink) 94%, transparent),
+    color-mix(in oklab, var(--color-ink) 62%, transparent) 70%,
+    color-mix(in oklab, var(--color-ink) 40%, transparent));
+}
+
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-14px); }

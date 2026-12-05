@@ -5,18 +5,21 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /** Horizontal scrolling row with arrow controls, the way marketplace homepages
- *  stack their sections. Scroll-snaps so cards never end up half cut off. */
+ *  stack their sections. Scroll-snaps so cards never end up half cut off.
+ *  `grid` lays the same section out as rows that wrap instead. */
 export function Rail({
   title,
   sub,
   href,
   cta = "See all",
+  grid = false,
   children,
 }: {
   title: string;
   sub?: string;
   href?: string;
   cta?: string;
+  grid?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,13 +53,17 @@ export function Rail({
               {cta}
             </Link>
           )}
-          <div className="hidden gap-1.5 sm:flex">
+          <div className={grid ? "hidden" : "hidden gap-1.5 sm:flex"}>
             <Arrow dir="left" onClick={() => nudge(-1)} disabled={atStart} />
             <Arrow dir="right" onClick={() => nudge(1)} disabled={atEnd} />
           </div>
         </div>
       </div>
 
+      {grid ? (
+        // Phones show the first six (three rows); "See all" has the rest.
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-5 lg:gap-x-4 max-sm:[&>*:nth-child(n+7)]:hidden">{children}</div>
+      ) : (
       <div
         ref={ref}
         onScroll={sync}
@@ -64,6 +71,7 @@ export function Rail({
       >
         {children}
       </div>
+      )}
     </section>
   );
 }

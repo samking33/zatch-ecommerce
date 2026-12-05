@@ -134,12 +134,12 @@ export function SellerRailCard({ seller }: { seller: RailSeller }) {
 }
 
 /** Product card: image tile, then title and price underneath. */
-export function ProductRailCard({ product }: { product: Product }) {
+export function ProductRailCard({ product, className = "w-[168px] shrink-0 snap-start sm:w-[196px] lg:w-[224px]" }: { product: Product; className?: string }) {
   const price = product.discountedPrice ?? product.price;
   const was = product.discountedPrice && product.discountedPrice < product.price ? product.price : null;
 
   return (
-    <Link href={`/product/${product._id}`} className="group w-[168px] shrink-0 snap-start sm:w-[196px] lg:w-[224px]">
+    <Link href={`/product/${product._id}`} className={`group ${className}`}>
       <div className="relative aspect-square overflow-hidden rounded-xl bg-surface-2">
         <ProductMedia src={product.images?.[0]?.url} alt={product.name} tone="cobalt" sizes="224px" className="h-full w-full" />
         <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-opacity group-hover:opacity-100">
