@@ -49,11 +49,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${interTight.variable} ${inter.variable}`}>
       <body suppressHydrationWarning>
-        {/* Christmas (lib/season.ts: 1 Dec to 1 Jan IST): once Santa has flown this session, later
-            page loads start in the Christmas theme, set before paint so the plain theme never flashes. */}
+        {/* Christmas (lib/season.ts: 1 Dec to 1 Jan IST): every page but home starts in the Christmas
+            theme, set before paint so the plain theme never flashes. Home starts plain: Santa reveals it. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var d=new Date(Date.now()+19800000),m=d.getUTCMonth();if((m===11||(m===0&&d.getUTCDate()<=1))&&sessionStorage.getItem('zatch_xmas'))document.body.dataset.season='christmas'}catch(e){}`,
+            __html: `try{var d=new Date(Date.now()+19800000),m=d.getUTCMonth();if((m===11||(m===0&&d.getUTCDate()<=1))&&location.pathname!=='/')document.body.dataset.season='christmas'}catch(e){}`,
           }}
         />
         {/* The tag bootstraps are plain synchronous scripts so fbq/gtag exist before

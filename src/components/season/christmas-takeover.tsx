@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
-import { isChristmasSeason, CHRISTMAS_SEEN_KEY } from "@/lib/season";
+import { isChristmasSeason } from "@/lib/season";
 
 /**
- * Christmas takeover. Once per browser session Santa flies across the screen, from the bottom-right
- * corner to the top-left, and everything behind his sleigh turns into the Christmas theme:
+ * Christmas takeover. Every time the home page opens, Santa flies across the screen, from the
+ * bottom-right corner to the top-left. On a fresh load the page starts plain and everything behind
+ * his sleigh turns into the Christmas theme; coming back to home from another page, the theme is
+ * already on and he simply flies past. Other pages start themed, with no flight. The theme:
  * colours, a garland, baubles, snow, and on the home page a tree and presents.
  *
  * The reveal is the browser's View Transition: the themed page opens up as a wake behind the
@@ -18,11 +20,12 @@ import { isChristmasSeason, CHRISTMAS_SEEN_KEY } from "@/lib/season";
  * flight (and with reduce motion, no falling snow); the theme simply applies.
  *
  * The theme itself is CSS: `body[data-season="christmas"]` in globals.css. An inline script in
- * the layout sets it before paint on later page loads, so there is no flash of the plain theme.
+ * the layout sets it before paint on every page but home, so they never flash the plain theme.
  */
 export function ChristmasTakeover() {
   const [themed, setThemed] = useState(false);
-  const [flying, setFlying] = useState(false);
+  // "reveal": the page is plain and Santa's wake turns it festive; "flyby": already festive, he just flies past.
+  const [flight, setFlight] = useState<"reveal" | "flyby" | null>(null);
   const [calm, setCalm] = useState(false); // reduce motion
   const santa = useRef<HTMLDivElement>(null);
   const dust = useRef<HTMLCanvasElement>(null);
@@ -35,10 +38,11 @@ export function ChristmasTakeover() {
     if (!isChristmasSeason()) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setCalm(reduce);
-    if (document.body.dataset.season === "christmas") { setThemed(true); return; }
     // Santa is a 2 MB animation: skip the flight for visitors saving data.
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (reduce || saveData) { applyTheme(); setThemed(true); return; }
+    if (!home || reduce || saveData) { applyTheme(); setThemed(true); return; }
+    const already = document.body.dataset.season === "christmas";
+    if (already) setThemed(true);
     // Let the page settle first, so the change is seen, and have Santa's picture ready before he
     // takes off. If it can't load, skip the flight and just switch.
     let cancelled = false;
@@ -46,14 +50,14 @@ export function ChristmasTakeover() {
     img.src = SANTA_SRC;
     const settled = new Promise((r) => setTimeout(r, 900));
     Promise.all([img.decode(), settled]).then(
-      () => { if (!cancelled) setFlying(true); },
+      () => { if (!cancelled) setFlight(already ? "flyby" : "reveal"); },
       () => { if (!cancelled) { applyTheme(); setThemed(true); } },
     );
     return () => { cancelled = true; };
-  }, []);
+  }, [home]);
 
   useEffect(() => {
-    if (!flying) return;
+    if (!flight) return;
     const el = santa.current, canvas = dust.current;
     if (!el || !canvas) return;
     const html = document.documentElement;
@@ -110,7 +114,7 @@ export function ChristmasTakeover() {
       unlisten();
       wipe?.cancel(); // it holds its last frame; a later view transition must not inherit the mask
       html.classList.remove("xmas-sweeping");
-      setFlying(false);
+      setFlight(null);
     };
 
     /** Draws one frame at progress t (0 to 1): the sleigh, and the dust it leaves along the wake. */
@@ -145,7 +149,7 @@ export function ChristmasTakeover() {
 
     const themeNow = () => flushSync(() => { applyTheme(); setThemed(true); });
 
-    if (typeof document.startViewTransition === "function") {
+    if (flight === "reveal" && typeof document.startViewTransition === "function") {
       html.classList.add("xmas-sweeping");
       const vt = document.startViewTransition(themeNow);
       // The page outside the wake is a snapshot; the moment someone reaches for it, finish so they
@@ -181,7 +185,7 @@ export function ChristmasTakeover() {
       tick();
     }
     return finish;
-  }, [flying]);
+  }, [flight]);
 
   return (
     <>
@@ -205,7 +209,7 @@ export function ChristmasTakeover() {
           )}
         </div>
       )}
-      {flying && (
+      {flight && (
         <div aria-hidden className="xmas-fly pointer-events-none fixed inset-0 z-[95] overflow-hidden">
           <canvas ref={dust} className="absolute inset-0 h-full w-full" />
           <div ref={santa} className="absolute left-0 top-0 will-change-transform" style={{ transform: "translate3d(-100vw, 0, 0)" }}>
@@ -250,7 +254,6 @@ function BaubleColumn({ side }: { side: "left" | "right" }) {
 
 function applyTheme() {
   document.body.dataset.season = "christmas";
-  try { sessionStorage.setItem(CHRISTMAS_SEEN_KEY, "1"); } catch { /* storage blocked: Santa flies again next load */ }
 }
 
 /** Falling snow on a canvas. Stops while the tab is hidden. */
