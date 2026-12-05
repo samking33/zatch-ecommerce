@@ -35,6 +35,7 @@ type FeedProduct = {
   category?: string;
   subCategory?: string;
   brand?: string;
+  sellerId?: string;
   variants?: { stock?: number; isOutOfStock?: boolean; images?: { url?: string }[] }[];
 };
 
@@ -61,6 +62,29 @@ async function allProducts(): Promise<FeedProduct[] | null> {
   return out;
 }
 
+type SellersPage = { sellers?: { _id: string; businessName?: string | null }[]; totalPages?: number };
+
+/**
+ * Seller business names by id, the brand for products that have none: Merchant Center refuses
+ * the marketplace's own name as every product's brand. Best effort: if the list fails, those
+ * products go out without a brand rather than holding up the feed.
+ */
+async function sellerNames(): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  let pages = 1;
+  for (let page = 1; page <= Math.min(pages, MAX_PAGES); page++) {
+    const res = await api<SellersPage>(`/user/all-users?limit=${PAGE_SIZE}&page=${page}`, {
+      version: "v2",
+      raw: true,
+      revalidate: CACHE_SECONDS,
+    });
+    if (!res?.sellers) break;
+    for (const s of res.sellers) if (s.businessName) names.set(s._id, s.businessName);
+    pages = res.totalPages ?? 1;
+  }
+  return names;
+}
+
 // XML 1.0 rejects these control characters outright; one in a seller's
 // description would make the whole feed unparseable.
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
@@ -72,7 +96,7 @@ const amount = (n: number) => `${n.toFixed(2)} INR`;
 // Both platforms cap image size; the CDN resizes at the edge so raw phone photos never go out.
 const img = (src: string) => imageLoader({ src, width: 1200, quality: 85 });
 
-function item(p: FeedProduct): string | null {
+function item(p: FeedProduct, sellers: Map<string, string>): string | null {
   const price = p.price ?? 0;
   const urls = [...new Set([...(p.images ?? []), ...(p.variants ?? []).flatMap((v) => v.images ?? [])].map((i) => i.url).filter((u): u is string => !!u))];
   // Neither platform accepts an item without a price or an image.
@@ -99,9 +123,8 @@ function item(p: FeedProduct): string | null {
     // ponytail: the catalogue API exposes no condition field, and listings are
     // new stock today. Map the real field here if second-hand listings appear.
     ["g:condition", "new"],
-    // ponytail: the catalogue API exposes no brand. Meta requires one of brand,
-    // gtin or mpn, so unbranded items carry the store name.
-    ["g:brand", clip(p.brand, 70) || "Zatch"],
+    // The product's brand, else its seller's business name (never "Zatch").
+    ["g:brand", clip(p.brand || (p.sellerId ? sellers.get(p.sellerId) : undefined), 70) || undefined],
     // No GTINs or MPNs exist for marketplace listings; saying so keeps Google
     // from disapproving every item for missing identifiers.
     ["g:identifier_exists", "no"],
@@ -116,13 +139,13 @@ function item(p: FeedProduct): string | null {
 }
 
 export async function GET() {
-  const products = await allProducts();
+  const [products, sellers] = await Promise.all([allProducts(), sellerNames()]);
   if (!products) {
     // Tell the crawler to come back, so it keeps the last good feed in the meantime.
     return new Response("Catalogue temporarily unavailable", { status: 503, headers: { "Retry-After": "600" } });
   }
 
-  const items = products.map(item).filter(Boolean).join("\n");
+  const items = products.map((p) => item(p, sellers)).filter(Boolean).join("\n");
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>` +

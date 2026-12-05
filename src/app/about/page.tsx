@@ -1,41 +1,37 @@
-import { PageShell, PageHeader } from "@/components/site/page-shell";
+import Link from "next/link";
+import { PolicyPage } from "@/components/site/policy";
+import { COMPANY } from "@/lib/company";
 
-export const metadata = { title: "About" };
-
-const stats = [
-  ["5M+", "Shoppers"],
-  ["120k", "Sellers live"],
-  ["₹0", "Fixed prices"],
-  ["4.8", "App rating"],
-];
+export const metadata = { title: "About Us" };
 
 export default function AboutPage() {
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow="Our story"
-        title="Commerce should feel like a conversation"
-        sub="Zatch brings the energy of a real bazaar online - live sellers, short video, and prices you negotiate yourself."
-      />
-      <div className="grid gap-4 md:grid-cols-4">
-        {stats.map(([n, l]) => (
-          <div key={l} className="card rounded-[1.5rem] p-6">
-            <p className="font-display text-4xl font-semibold text-ink">{n}</p>
-            <p className="mt-1 text-sm text-muted">{l}</p>
-          </div>
-        ))}
-      </div>
-      <div className="card mt-4 rounded-[2rem] p-8 sm:p-12">
-        <p className="max-w-2xl font-display text-2xl font-semibold leading-snug text-ink">
-          The next evolution of shopping in India is content-led,
-          community-driven, and negotiation-enabled.
-        </p>
-        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-soft">
-          We started Zatch because online stores flattened everything that made
-          shopping human - the demo, the haggle, the trust between buyer and
-          seller. Live bargaining puts all of that back, at internet scale.
-        </p>
-      </div>
-    </PageShell>
+    <PolicyPage eyebrow="Company" title="About Zatch">
+      <p>Zatch is an online live-shopping marketplace operated by {COMPANY.legalName}.</p>
+      <p>Zatch brings together sellers and customers in a live, interactive shopping experience. Unlike traditional e-commerce, Zatch lets you watch products being showcased in real time, ask questions directly to sellers, and purchase instantly, all within a live stream.</p>
+
+      <h2>What Makes Zatch Different</h2>
+      <ul>
+        <li><strong>Live Shopping:</strong> Watch sellers showcase products in real-time video streams. See the product up close, ask questions in the live chat, and buy on the spot.</li>
+        <li><strong>Interactive Bargaining:</strong> Don&apos;t like the listed price? Use Zatch&apos;s bargaining feature to make an offer directly to the seller during a live session. The seller responds in real time, with no waiting and no back-and-forth emails.</li>
+        <li><strong>BuyBits:</strong> Zatch&apos;s quick-buy feature that lets you grab deals and make purchases seamlessly during live sessions without interrupting the stream.</li>
+        <li><strong>Real Sellers, Real Products:</strong> Every product on Zatch is sold by an independent seller. Product information, including the actual product brand and seller details, is displayed on the relevant product pages.</li>
+      </ul>
+
+      <h2>Our Business</h2>
+      <p>Zatch operates as a marketplace connecting sellers with customers. We provide the platform; sellers provide the products. Each seller is responsible for the accuracy of their product listings, pricing, and fulfilment.</p>
+      <p>Product information, including the actual product brand and seller details, is displayed on the relevant product pages. Zatch does not manufacture, warehouse, or directly sell products.</p>
+
+      <h2>Company Information</h2>
+      <ul>
+        <li>Legal Business Name: {COMPANY.legalName}</li>
+        <li>Business Address: {COMPANY.address}</li>
+        <li>GSTIN: {COMPANY.gstin}</li>
+        <li>CIN: {COMPANY.cin}</li>
+        <li>Customer Support Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+        <li>Customer Support Phone: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a></li>
+      </ul>
+      <p>Questions? Visit <Link href="/contact">Contact Us</Link> or <Link href="/support">Customer Support</Link>.</p>
+    </PolicyPage>
   );
 }

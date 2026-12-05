@@ -249,13 +249,13 @@ export function ProductView({ product }: { product: Product }) {
 
           <ProductActions product={product} />
 
-          {/* Delivery estimate (orders are due 7 days out) and the platform's payment and returns policy. */}
+          {/* The seller's delivery estimate, and the platform's payment and returns policies (/cancellation, /returns). */}
           <div className="mt-5 grid grid-cols-3 gap-3 text-center">
             {([
-              [Truck, `Delivered in ${product.shipping?.estimatedDeliveryDays ?? 7} days`],
-              // Checkout is prepaid only and returns aren't offered yet; the app tells buyers the same.
+              // An estimate, as the Shipping Policy says; not a promised date.
+              [Truck, `Estimated delivery in ${product.shipping?.estimatedDeliveryDays ?? 7} days`],
               [ShieldCheck, "Prepaid only, no cash on delivery"],
-              [RefreshCw, "No returns for now, all sales are final"],
+              [RefreshCw, "Returns only for damaged, defective or wrong items"],
             ] as const).map(([Icon, label], i) => (
               <div key={i} className="rounded-2xl bg-surface-2 px-2 py-3">
                 <Icon className="mx-auto h-5 w-5 text-ink" />

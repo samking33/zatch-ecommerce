@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { StoreButtons } from "./get-app";
+import { COMPANY } from "@/lib/company";
 
 const groups = [
   {
@@ -25,10 +26,21 @@ const groups = [
   {
     title: "Company",
     links: [
-      ["About", "/about"],
-      ["Support", "/support"],
-      ["Terms", "/terms"],
-      ["Privacy", "/privacy"],
+      ["About Us", "/about"],
+      ["Contact Us", "/contact"],
+      ["Customer Support", "/support"],
+    ],
+  },
+  // Every policy, on every page (website policy document, section 10).
+  {
+    title: "Policies",
+    links: [
+      ["Shipping Policy", "/shipping"],
+      ["Return & Refund Policy", "/returns"],
+      ["Cancellation & Payment Policy", "/cancellation"],
+      ["Privacy Policy", "/privacy"],
+      ["Terms & Conditions", "/terms"],
+      ["Seller Policy", "/seller-policy"],
     ],
   },
 ];
@@ -37,7 +49,7 @@ export function Footer() {
   return (
     <footer className="px-3 pb-4 pt-6 sm:px-5">
       <div className="card mx-auto max-w-[1400px] rounded-[1.75rem] px-6 py-10 sm:px-10">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="max-w-xs">
             <Logo />
             <p className="mt-4 text-[15px] leading-relaxed text-muted">
@@ -70,7 +82,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Zatch. Made in India.</p>
+          <p>© {new Date().getFullYear()} Zatch, operated by {COMPANY.legalName}. Made in India.</p>
           <p>Shop live. Name your price.</p>
         </div>
       </div>

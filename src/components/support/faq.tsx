@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Search, Mail } from "lucide-react";
 
-// The app's help screen FAQ (help_screen.dart). "How do refunds work?" is left out until
-// refunds exist on the server (bugs-found.md B-03), so the site doesn't promise one.
+// The app's help screen FAQ (help_screen.dart), with the cancellation and refund answers taken from
+// the website's policies (Cancellation & Payment, Return & Refund; 27 Nov 2026).
 const FAQS: [string, string][] = [
   ["What is Zatch?", "Zatch is a live and short-video shopping app where sellers explain products on video and buyers can interact, bargain, and buy in real time."],
   ["How is Zatch different from other shopping apps?", "Zatch replaces static images and text with live demonstrations and short videos, making online shopping feel closer to offline shopping."],
@@ -15,7 +15,8 @@ const FAQS: [string, string][] = [
   ["Can I shop in my own language?", "Yes. You can watch and listen to sellers in Hindi, Telugu, or English."],
   ["How do payments work?", "All payments happen securely through Razorpay. Once paid, your order is confirmed."],
   ["How do I track my order?", "Go to My Orders to see live updates on packing, shipping, and delivery."],
-  ["Can I cancel my order?", "You can request cancellation depending on the order status and seller policy."],
+  ["Can I cancel my order?", "Orders cannot be cancelled once placed, so please review your order before paying. If a seller can't fulfil your order, a full refund is made automatically to your original payment method."],
+  ["How do refunds work?", "If an item arrives damaged, defective, incorrect or not as described, or never arrives, contact support within 48 hours of delivery with your order ID and photos. Approved refunds are processed within 7–10 business days. See our Return & Refund Policy for details."],
   ["What if my order is delayed or missing?", "Raise a support request from the order page and our team will assist you."],
   ["Is shopping on Zatch safe?", "Yes. Sellers are verified and orders, payments, and tracking are handled within Zatch."],
   ["How do I contact Zatch support?", "Email us at support@zatch.shop, or raise a request from your order or account."],
@@ -23,7 +24,7 @@ const FAQS: [string, string][] = [
 ];
 
 // The app's seller FAQ (sellersscreens/faq_screen.dart). "How are returns and disputes handled?" is left
-// out for the same reason: there are no returns yet, and product pages say all sales are final.
+// out: the Return & Refund Policy and the Seller Policy cover it.
 export const SELLER_FAQS: [string, string][] = [
   ["Who can sell on Zatch?", "Any individual seller, creator, or small business can apply, subject to verification."],
   ["How do I become a seller?", "Go to your profile and upgrade to a seller by submitting business and bank details."],

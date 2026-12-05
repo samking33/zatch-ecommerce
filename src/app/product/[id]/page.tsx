@@ -52,6 +52,8 @@ function productJsonLd(p: Product) {
   const reviewCount = p.analytics?.totalReviews ?? 0;
   const rating = p.averageRating ?? p.analytics?.averageRating ?? 0;
   const inStock = (p.variants ?? []).some((v) => v.isOutOfStock !== true && (v.stock ?? 0) > 0);
+  // The product's own brand, else the seller: Merchant Center refuses the marketplace's name as the brand.
+  const brand = p.brand || p.seller?.businessName;
   const data = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -59,7 +61,7 @@ function productJsonLd(p: Product) {
     description: summary(p),
     image: (p.images ?? []).map((i) => i.url).filter(Boolean).slice(0, 5),
     sku: p._id,
-    brand: { "@type": "Brand", name: p.brand || "Zatch" },
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     offers: {
       "@type": "Offer",
       url: `https://live.zatch.shop/product/${p._id}`,
