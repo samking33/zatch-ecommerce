@@ -101,9 +101,13 @@ export default function Page() {
         <li>Accept the Shipping, Cancellation &amp; Refund Policy set out in Section 19</li>
       </ul>
 
-      <h2>10. Dispute Resolution</h2>
-      <p>All disputes are between Buyer and Seller only. The Company does not mediate or settle disputes.</p>
-      <p>However, the Company may, at its sole discretion, provide limited technical or communication support to help Users connect with each other for resolution. Such support shall not be construed as mediation, arbitration, or a guarantee of any outcome, and the final responsibility shall remain with the Buyer and Seller. Requests relating to order cancellation, or damaged, defective or incorrect products, may be raised with our support team and will be handled as set out in Section 19.</p>
+      <h2>10. Marketplace Role, Claims and Disputes</h2>
+      <p><strong>10.1</strong> Zatch is an online marketplace operated by {COMPANY.legalName}. Zatch is not the seller of the products listed on the platform. Each product is sold by an independent seller, who is responsible for the accuracy of their listings, pricing, stock and fulfilment.</p>
+      <p><strong>10.2</strong> If you receive a damaged, defective, incorrect, counterfeit or misrepresented product, or your order is not delivered, you may raise a claim with Zatch customer support within 48 hours of delivery, as described in our <Link href="/returns">Return, Replacement &amp; Refund Policy</Link>.</p>
+      <p><strong>10.3</strong> The Zatch team will review each claim individually. Depending on the circumstances, Zatch may approve a return, replacement or refund, and may take action against the seller where a violation is found.</p>
+      <p><strong>10.4</strong> Zatch does not guarantee the quality, safety, legality or authenticity of products listed by sellers, but will take action on reported violations.</p>
+      <p><strong>10.5</strong> Zatch does not mediate disagreements outside the Return, Replacement &amp; Refund Policy, such as change of mind or personal preference. Zatch also does not guarantee any particular price outcome in a bargaining negotiation between a customer and a seller.</p>
+      <p><strong>10.6</strong> Complaints that remain unresolved may be escalated to our Grievance Officer, whose details are available on the <Link href="/contact">Contact Us</Link> page, in accordance with the Consumer Protection (E-Commerce) Rules, 2020.</p>
 
       <h2>11. Indemnity</h2>
       <p>Users agree to indemnify and hold harmless the Company from any claims, damages, or losses arising from transactions, misuse, or violation of law.</p>
@@ -203,7 +207,9 @@ export default function Page() {
       <p>However, in exceptional cases involving damaged, defective, or incorrect products, customers may contact our support team for assistance. Such requests will be reviewed individually, and returns or refunds may be approved based on the situation. Full details are in our <Link href="/returns">Return, Replacement &amp; Refund Policy</Link>.</p>
       <h3>19.5. Refund Processing</h3>
       <p>If a refund is approved, the amount will be processed through the original payment method or another suitable method communicated to the customer. Refund processing time may vary depending on the payment provider or bank.</p>
-      <h3>19.6. Contact Us</h3>
+      <h3>19.6. Data Protection Laws</h3>
+      <p>Zatch handles your personal information in accordance with applicable Indian law, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023. Details of what we collect, how we use it and your rights are set out in our <Link href="/privacy">Privacy Policy</Link>. You can contact us at <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> to exercise your rights.</p>
+      <h3>19.7. Contact Us</h3>
       <p>For shipping-related queries, order cancellations, or refund assistance, please contact our customer support team:</p>
       <ul>
         <li>Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
@@ -211,7 +217,6 @@ export default function Page() {
         <li>Address: {COMPANY.legalName}, {COMPANY.address}</li>
       </ul>
       <p>You can also reach us through our <Link href="/contact">Contact Us</Link> page.</p>
-      <p>The Company is committed to protecting personal data and processes such data in accordance with applicable data protection laws, including, where applicable, the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA), in addition to all relevant Indian data protection laws.</p>
 
       <h2>20. Live Shopping &amp; Bargaining</h2>
       <ul>
