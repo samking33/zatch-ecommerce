@@ -27,9 +27,14 @@ export default function PreferencesPage() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    // Only same-site paths, so the link can't send people elsewhere.
-    const next = q.get("next") ?? "/";
-    if (q.get("welcome")) setWelcome({ next: next.startsWith("/") && !next.startsWith("//") ? next : "/" });
+    // Only same-site paths, so the link can't send people elsewhere. Resolving it catches
+    // "/\evil.com" and "/%09/evil.com", which browsers read as another site.
+    let next = "/";
+    try {
+      const u = new URL(q.get("next") ?? "/", location.origin);
+      if (u.origin === location.origin) next = u.pathname + u.search + u.hash;
+    } catch { /* malformed: go home */ }
+    if (q.get("welcome")) setWelcome({ next });
     const t = getToken();
     setToken(t); setReady(true);
     if (!t) { setLoading(false); return; }

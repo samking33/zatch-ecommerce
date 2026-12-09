@@ -18,6 +18,7 @@ import { cookies, headers } from "next/headers";
 const META_API = "https://graph.facebook.com/v26.0";
 // Same pixel as the browser tag in app/layout.tsx.
 const PIXEL_ID = "1134179232799588";
+const SITE = "https://live.zatch.shop";
 
 const ALLOWED_EVENTS = new Set([
   "ViewContent", "AddToCart", "AddToWishlist", "InitiateCheckout",
@@ -73,15 +74,39 @@ function customData(body: Record<string, unknown>) {
   return out;
 }
 
+const MAX_BODY = 16_384; // real events are well under 4 KB
+
+/** Reads at most MAX_BODY bytes, so a chunked body with no Content-Length can't be unbounded. */
+async function readBody(req: Request): Promise<string | null> {
+  if (!req.body) return ""; // JSON.parse("") throws, so an empty POST is a 400
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function POST(req: Request) {
-  // A public endpoint: refuse large bodies before parsing them. Real events are well under 4 KB.
-  if (Number(req.headers.get("content-length") ?? 0) > 16_384) return new Response(null, { status: 413 });
+  // Only this site's own pages send events. Browsers always set this header on fetch;
+  // a script can fake it, but another website can't make a visitor's browser post here.
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return new Response(null, { status: 403 });
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return new Response(null, { status: 413 });
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const text = await readBody(req);
+    if (text === null) return new Response(null, { status: 413 });
+    body = JSON.parse(text);
   } catch {
     return new Response(null, { status: 400 });
   }
+  if (!body || typeof body !== "object") return new Response(null, { status: 400 });
 
   const event = str(body.event, 50);
   const eventId = str(body.eventId, 100);
@@ -111,10 +136,9 @@ export async function POST(req: Request) {
   const phone = str(body.phone, 30);
   if (phone) userData.ph = [hash(phone.replace(/[^0-9]/g, ""))];
 
-  // Trust our own origin for the URL rather than whatever the body claims.
-  const origin = h.get("origin");
+  // The site's fixed address, never the request's Origin header, which a script can set.
   const path = str(body.path, 500) ?? "/";
-  const sourceUrl = origin ? `${origin}${path.startsWith("/") ? path : `/${path}`}` : undefined;
+  const sourceUrl = `${SITE}${path.startsWith("/") ? path : `/${path}`}`;
 
   const payload = {
     data: [

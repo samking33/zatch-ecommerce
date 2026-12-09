@@ -47,11 +47,30 @@ export function afterSignIn(user: SessionUser): string {
 /** Approved sellers are "approved" or "active"; everyone else is a buyer or an applicant. */
 export const isSellerStatus = (s: unknown) => ["approved", "active"].includes(String(s ?? "").toLowerCase());
 
+// Earlier versions stored the refresh token here (no route uses it yet); cleared whenever the user is stored.
+const REFRESH_KEY = "zatch_refresh";
+
+// The login response also carries seller KYC document links and GSTIN; only what the UI reads is kept.
+const STORED_USER_FIELDS = [
+  "_id", "username", "phone", "countryCode", "email", "isEmailVerified",
+  "gender", "profilePic", "sellerStatus", "shoppingPreferences",
+];
+
+function storeUser(user: SessionUser): SessionUser {
+  const kept = Object.fromEntries(STORED_USER_FIELDS.filter((k) => k in user).map((k) => [k, user[k]])) as SessionUser;
+  localStorage.setItem(USER_KEY, JSON.stringify(kept));
+  localStorage.removeItem(REFRESH_KEY);
+  return kept;
+}
+
 export function getUser(): SessionUser | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as SessionUser) : null;
+    if (!raw) return null;
+    const user = JSON.parse(raw) as SessionUser;
+    // Sessions stored before the whitelist still hold the full login response; trim them on first read.
+    return Object.keys(user).every((k) => STORED_USER_FIELDS.includes(k)) ? user : storeUser(user);
   } catch {
     return null;
   }
@@ -60,14 +79,9 @@ export function getUser(): SessionUser | null {
 // Add Secure on HTTPS so the token is never sent over plain HTTP.
 const SECURE = typeof location !== "undefined" && location.protocol === "https:" ? "; secure" : "";
 
-const REFRESH_KEY = "zatch_refresh";
-
-function setSession(token: string, user: SessionUser, refreshToken?: string) {
+function setSession(token: string, user: SessionUser) {
   document.cookie = `${TOKEN_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${MAX_AGE}; samesite=lax${SECURE}`;
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-  // Kept for when the backend mounts its refresh endpoint (the controller
-  // exists but has no route yet), so sessions can be renewed silently.
-  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+  storeUser(user);
 }
 
 /** Access tokens last 7 days. Returns true when the stored one has expired. */
@@ -109,7 +123,7 @@ export async function login(input: {
   // Same-origin via the Next rewrite → no CORS, no token header needed here.
   const json = await post("/user/login", input);
   if (!json?.token) throw new Error(json?.message ?? "Login failed.");
-  setSession(json.token, json.user, json.refreshToken);
+  setSession(json.token, json.user);
   return json.user as SessionUser;
 }
 
@@ -149,7 +163,7 @@ export async function loginWithOtp(input: {
 }): Promise<SessionUser> {
   const json = await post("/user/login", { ...input, method: "otp" });
   if (!json?.token) throw new Error(json?.message ?? "Login failed.");
-  setSession(json.token, json.user, json.refreshToken);
+  setSession(json.token, json.user);
   return json.user as SessionUser;
 }
 
